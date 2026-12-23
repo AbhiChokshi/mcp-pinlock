@@ -1,0 +1,6 @@
+{
+  "name": "mcp-guard",
+  "version": "0.3.0",
+  "description": "Zero-trust RBAC firewall, SHA-256 schema pinning, and replay-attack self-test for MCP servers.",
+  "contextFileName": "AGENTS.md"
+}

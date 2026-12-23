@@ -1,7 +1,7 @@
 {
   "name": "@abhichokshi/mcp-guard",
-  "version": "0.2.0",
-  "description": "Zero-trust RBAC firewall, cryptographic schema pinning, built-in red-team replay-attack suite, and cross-IDE plugin/extension for MCP.",
+  "version": "0.3.0",
+  "description": "Zero-trust RBAC firewall, cryptographic schema pinning, built-in red-team replay-attack suite, and multi-IDE plugin/extension for MCP.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -11,7 +11,12 @@
   "files": [
     "dist",
     "presets",
-    "antigravity-plugin",
+    "skills",
+    "rules",
+    "assets",
+    "plugin.json",
+    "AGENTS.md",
+    "INSTALL.md",
     "README.md",
     "LICENSE"
   ],

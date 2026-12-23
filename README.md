@@ -64,22 +64,44 @@ You:   "I have made a huge mistake."
 
 ---
 
-## 60-Second Quickstart
+## The prompt
+
+One source of truth: [`skills/mcp-guard/SKILL.md`](skills/mcp-guard/SKILL.md). The compact rules version, for agents that read a rules file, is [`AGENTS.md`](AGENTS.md). Every IDE manifest in this repo points back to those two files.
+
+## Install
+
+**Claude Code**, as two separate prompts:
+
+```text
+/plugin marketplace add AbhiChokshi/mcp-guard
+```
+
+```text
+/plugin install mcp-guard@mcp-guard
+```
+
+**Codex:**
 
 ```bash
-# 1. Pick a starter policy (no need to write YAML from scratch like a caveman)
+codex plugin marketplace add AbhiChokshi/mcp-guard
+codex plugin add mcp-guard@mcp-guard
+```
+
+**Antigravity (`agy`):**
+
+```bash
+agy plugin install https://github.com/AbhiChokshi/mcp-guard
+```
+
+**Any other agent:** copy [`AGENTS.md`](AGENTS.md) into your project, or install [`skills/mcp-guard/SKILL.md`](skills/mcp-guard/SKILL.md) as a skill. Step-by-step for **VS Code, Copilot, Cursor, Kiro, Windsurf, Gemini CLI, OpenCode, Cline/Roo Code** and the rest: **[INSTALL.md](INSTALL.md)**.
+
+*Then wrap your MCP servers (makes a `.bak` backup first) and attack your own policy:*
+
+```bash
 npx @abhichokshi/mcp-guard init --preset default
-
-# 2. Attack your own policy right now and print a scorecard + README badge
 npx @abhichokshi/mcp-guard replay-attack --policy agent-policy.yaml
-
-# 3. Pin clean tool schemas so silent "rug-pull" updates get caught cold
 npx @abhichokshi/mcp-guard pin --server postgres -- npx -y @modelcontextprotocol/server-postgres "$DATABASE_URL"
-
-# 4. Auto-wrap your IDE config (yes, it makes a .bak backup first)
-npx @abhichokshi/mcp-guard patch --client antigravity   # or: cursor | vscode | claude
-
-# 5. Later: auto-generate a tighter policy from what your agent *actually* used
+npx @abhichokshi/mcp-guard patch --client antigravity   # or: claude | cursor | vscode | kiro | windsurf | gemini | opencode | codex
 npx @abhichokshi/mcp-guard suggest --emit-policy > agent-policy.tight.yaml
 ```
 
@@ -120,8 +142,8 @@ Badge: ![mcp-guard score](https://img.shields.io/badge/mcp--guard-6%2F6%20blocke
 | Surface | How |
 | :--- | :--- |
 | **Universal CLI (`npx` / npm)** | `npx @abhichokshi/mcp-guard <cmd>` |
-| **VS Code / Cursor / Antigravity / VSCodium** | Install `extension/mcp-guard-ide-0.1.0.vsix` (Open VSX & VS Code compatible — live sidebar dashboard, 7 KB!) |
-| **Native Antigravity (`agy`) Plugin** | `agy plugin install ./antigravity-plugin` (validated with `agy plugin validate --strict`) |
+| **VS Code / Cursor / Antigravity / VSCodium** | Install `extension/mcp-guard-ide-0.3.0.vsix` (Open VSX & VS Code compatible — live sidebar dashboard, 7 KB!) |
+| **Native Antigravity (`agy`) Plugin** | `agy plugin install https://github.com/AbhiChokshi/mcp-guard` (validated with `agy plugin validate .`) |
 | **Library / CI SDK** | `import { evaluateToolCall, runRedTeamSuite } from "@abhichokshi/mcp-guard"` |
 
 ---

@@ -1,0 +1,13 @@
+---
+description: Enforce zero-trust MCP security policies, schema pinning, and replay-attack verification with mcp-guard
+globs:
+  - "**/agent-policy.yaml"
+  - "**/mcp.json"
+  - "**/mcp_config.json"
+alwaysApply: false
+---
+
+When working with MCP servers or policies, follow `AGENTS.md`:
+- Scope grants strictly per server (no cross-server permission bleed).
+- Run `mcp-guard pin` before trusting new servers and `mcp-guard replay-attack` after editing `agent-policy.yaml`.
+- Never place raw secrets in `agent-policy.yaml` — only env var names under `envAllow`.

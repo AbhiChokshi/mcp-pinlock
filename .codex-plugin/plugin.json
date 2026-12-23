@@ -1,0 +1,30 @@
+{
+  "name": "mcp-guard",
+  "version": "0.3.0",
+  "description": "Zero-trust RBAC firewall, SHA-256 schema pinning, built-in red-team replay-attack suite, and least-privilege policy generator for MCP servers.",
+  "author": {
+    "name": "Abhi Chokshi",
+    "url": "https://github.com/AbhiChokshi"
+  },
+  "homepage": "https://github.com/AbhiChokshi/mcp-guard",
+  "repository": "https://github.com/AbhiChokshi/mcp-guard",
+  "license": "MIT",
+  "keywords": ["mcp", "security", "rbac", "firewall", "schema-pinning"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "mcp-guard",
+    "shortDescription": "Zero-trust firewall & red-team suite for MCP",
+    "longDescription": "Enforce isolated per-server RBAC, pin SHA-256 tool schemas, block prompt injections, scrub env secrets, and run built-in replay-attack self-tests.",
+    "developerName": "Abhi Chokshi",
+    "category": "Security",
+    "capabilities": ["Instructions"],
+    "websiteURL": "https://github.com/AbhiChokshi/mcp-guard",
+    "defaultPrompt": [
+      "Initialize an mcp-guard policy and run replay-attack.",
+      "Pin my MCP server schemas and check for drift.",
+      "Generate a least-privilege policy from audit.jsonl."
+    ],
+    "brandColor": "#00F5D4",
+    "logo": "./assets/logo.svg"
+  }
+}

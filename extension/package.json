@@ -2,7 +2,7 @@
   "name": "mcp-guard-ide",
   "displayName": "MCP Guard — Firewall & Audit",
   "description": "Zero-trust RBAC policy dashboard, schema pin monitor, and audit viewer for MCP servers in VS Code, Cursor, and Antigravity.",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "publisher": "AbhiChokshi",
   "license": "MIT",
   "repository": {

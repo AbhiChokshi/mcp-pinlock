@@ -3,7 +3,7 @@ import { copyFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildLeastPrivilegeSuggestions, generateLeastPrivilegePolicyYaml, readAudit } from "./audit.js";
-import { defaultConfigPath, patchMcpConfig, type IdeClient } from "./patch.js";
+import { codexTomlSnippet, defaultConfigPath, patchMcpConfig, type IdeClient } from "./patch.js";
 import { buildServerLock, compareWithPin, loadLockfile, saveLockfile, scanToolsForPoisoning } from "./pin.js";
 import { buildSafeEnv, evaluateToolCall, loadPolicy } from "./policy.js";
 import { fetchServerTools, startProxy } from "./proxy.js";
@@ -23,7 +23,7 @@ Usage:
   mcp-guard check --policy agent-policy.yaml --server <name> --tool <tool> [--args '{"sql":"SELECT 1"}']
   mcp-guard replay-attack [--policy agent-policy.yaml] [--json]
   mcp-guard suggest [--audit .mcp-guard/audit.jsonl] [--emit-policy]
-  mcp-guard patch --client cursor|vscode|antigravity|claude [--file <mcp.json>] [--policy agent-policy.yaml]
+  mcp-guard patch --client antigravity|claude|cursor|vscode|kiro|windsurf|gemini|opencode|codex [--file <mcp.json>] [--policy agent-policy.yaml]
 `);
 }
 
@@ -169,12 +169,19 @@ async function main(): Promise<void> {
 
   if (command === "patch") {
     const client = getFlag(rest, "--client") as IdeClient | undefined;
+    const policyPath = getFlag(rest, "--policy") ?? "agent-policy.yaml";
+    if (client === "codex" && !getFlag(rest, "--file")) {
+      console.log("# Add this block to ~/.codex/config.toml (or .codex/config.toml):");
+      console.log(codexTomlSnippet("postgres", "npx", ["-y", "@modelcontextprotocol/server-postgres"], policyPath));
+      return;
+    }
     const fileFlag = getFlag(rest, "--file");
     const targetFile = fileFlag ? resolve(fileFlag) : client ? defaultConfigPath(client) : undefined;
     if (!targetFile) {
-      throw new Error("Usage: mcp-guard patch --client cursor|vscode|antigravity|claude [--file <mcp.json>] [--policy agent-policy.yaml]");
+      throw new Error(
+        "Usage: mcp-guard patch --client antigravity|claude|cursor|vscode|kiro|windsurf|gemini|opencode|codex [--file <mcp.json>] [--policy agent-policy.yaml]",
+      );
     }
-    const policyPath = getFlag(rest, "--policy") ?? "agent-policy.yaml";
     const result = patchMcpConfig(targetFile, policyPath);
     console.log(JSON.stringify(result, null, 2));
     return;
