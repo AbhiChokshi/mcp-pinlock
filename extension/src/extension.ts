@@ -22,7 +22,7 @@ function getWorkspaceRoot(): string | undefined {
 }
 
 function readAuditEntries(root: string): AuditEvent[] {
-  const file = path.join(root, ".mcp-guard", "audit.jsonl");
+  const file = path.join(root, ".mcp-pinlock", "audit.jsonl");
   if (!fs.existsSync(file)) return [];
   const lines = fs.readFileSync(file, "utf8").split(/\r?\n/).filter(Boolean);
   const items: AuditEvent[] = [];
@@ -37,7 +37,7 @@ function readAuditEntries(root: string): AuditEvent[] {
 }
 
 function readLockSummary(root: string): LockSummary[] {
-  const file = path.join(root, "mcp-guard.lock.json");
+  const file = path.join(root, "mcp-pinlock.lock.json");
   if (!fs.existsSync(file)) return [];
   try {
     const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as {
@@ -62,7 +62,7 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#039;");
 }
 
-class McpGuardViewProvider implements vscode.WebviewViewProvider {
+class McpPinlockViewProvider implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
 
   resolveWebviewView(webviewView: vscode.WebviewView): void {
@@ -70,7 +70,7 @@ class McpGuardViewProvider implements vscode.WebviewViewProvider {
     webviewView.webview.options = { enableScripts: true };
     webviewView.webview.onDidReceiveMessage((msg: { type?: string }) => {
       if (msg.type === "init") {
-        void vscode.commands.executeCommand("mcpGuard.initPolicy");
+        void vscode.commands.executeCommand("mcpPinlock.initPolicy");
       } else if (msg.type === "openPolicy") {
         const root = getWorkspaceRoot();
         if (root) {
@@ -82,7 +82,7 @@ class McpGuardViewProvider implements vscode.WebviewViewProvider {
           }
         }
       } else if (msg.type === "patch") {
-        void vscode.commands.executeCommand("mcpGuard.patchConfig");
+        void vscode.commands.executeCommand("mcpPinlock.patchConfig");
       } else if (msg.type === "refresh") {
         this.refresh();
       }
@@ -94,7 +94,7 @@ class McpGuardViewProvider implements vscode.WebviewViewProvider {
     if (!this.view) return;
     const root = getWorkspaceRoot();
     if (!root) {
-      this.view.webview.html = this.wrapHtml("<p>Open a workspace folder to inspect MCP Guard state.</p>");
+      this.view.webview.html = this.wrapHtml("<p>Open a workspace folder to inspect MCP Pinlock state.</p>");
       return;
     }
 
@@ -108,7 +108,7 @@ class McpGuardViewProvider implements vscode.WebviewViewProvider {
 
     const lockRows =
       locks.length === 0
-        ? `<div class="muted">No servers pinned yet. Run <code>mcp-guard pin</code>.</div>`
+        ? `<div class="muted">No servers pinned yet. Run <code>mcp-pinlock pin</code>.</div>`
         : locks
             .map(
               (l) =>
@@ -203,38 +203,38 @@ class McpGuardViewProvider implements vscode.WebviewViewProvider {
 }
 
 export function activate(context: vscode.ExtensionContext): void {
-  const provider = new McpGuardViewProvider();
-  context.subscriptions.push(vscode.window.registerWebviewViewProvider("mcpGuard.dashboard", provider));
+  const provider = new McpPinlockViewProvider();
+  context.subscriptions.push(vscode.window.registerWebviewViewProvider("mcpPinlock.dashboard", provider));
 
-  const watcher = vscode.workspace.createFileSystemWatcher("**/{agent-policy.yaml,mcp-guard.lock.json,.mcp-guard/audit.jsonl}");
+  const watcher = vscode.workspace.createFileSystemWatcher("**/{agent-policy.yaml,mcp-pinlock.lock.json,.mcp-pinlock/audit.jsonl}");
   watcher.onDidChange(() => provider.refresh());
   watcher.onDidCreate(() => provider.refresh());
   watcher.onDidDelete(() => provider.refresh());
   context.subscriptions.push(watcher);
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("mcpGuard.refresh", () => provider.refresh()),
-    vscode.commands.registerCommand("mcpGuard.openDashboard", () =>
-      vscode.commands.executeCommand("workbench.view.extension.mcpGuard"),
+    vscode.commands.registerCommand("mcpPinlock.refresh", () => provider.refresh()),
+    vscode.commands.registerCommand("mcpPinlock.openDashboard", () =>
+      vscode.commands.executeCommand("workbench.view.extension.mcpPinlock"),
     ),
-    vscode.commands.registerCommand("mcpGuard.initPolicy", async () => {
+    vscode.commands.registerCommand("mcpPinlock.initPolicy", async () => {
       const preset = await vscode.window.showQuickPick(
         ["default", "strict", "postgres-readonly", "filesystem-sandbox", "github-safe", "nextjs-fullstack"],
-        { placeHolder: "Choose a starter MCP Guard policy preset" },
+        { placeHolder: "Choose a starter MCP Pinlock policy preset" },
       );
       if (!preset) return;
-      const terminal = vscode.window.createTerminal("MCP Guard");
+      const terminal = vscode.window.createTerminal("MCP Pinlock");
       terminal.show();
-      terminal.sendText(`npx @abhichokshi/mcp-guard init --preset ${preset}`);
+      terminal.sendText(`npx @abhichokshi/mcp-pinlock init --preset ${preset}`);
     }),
-    vscode.commands.registerCommand("mcpGuard.patchConfig", async () => {
+    vscode.commands.registerCommand("mcpPinlock.patchConfig", async () => {
       const client = await vscode.window.showQuickPick(["antigravity", "cursor", "vscode", "claude"], {
-        placeHolder: "Select IDE client config to wrap with mcp-guard",
+        placeHolder: "Select IDE client config to wrap with mcp-pinlock",
       });
       if (!client) return;
-      const terminal = vscode.window.createTerminal("MCP Guard");
+      const terminal = vscode.window.createTerminal("MCP Pinlock");
       terminal.show();
-      terminal.sendText(`npx @abhichokshi/mcp-guard patch --client ${client}`);
+      terminal.sendText(`npx @abhichokshi/mcp-pinlock patch --client ${client}`);
     }),
   );
 }

@@ -13,17 +13,17 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const PRESETS_DIR = resolve(__dirname, "..", "presets");
 
 function printHelp(): void {
-  console.log(`mcp-guard — Zero-trust RBAC firewall & schema pinning for MCP
+  console.log(`mcp-pinlock — Zero-trust RBAC firewall & schema pinning for MCP
 
 Usage:
-  mcp-guard init [--preset default|strict|postgres-readonly|filesystem-sandbox|github-safe|nextjs-fullstack] [--out agent-policy.yaml]
-  mcp-guard wrap --server <name> [--policy agent-policy.yaml] [--lock mcp-guard.lock.json] [--audit .mcp-guard/audit.jsonl] -- <cmd> [args...]
-  mcp-guard pin --server <name> [--policy agent-policy.yaml] [--lock mcp-guard.lock.json] -- <cmd> [args...]
-  mcp-guard scan --server <name> [--policy agent-policy.yaml] [--lock mcp-guard.lock.json] -- <cmd> [args...]
-  mcp-guard check --policy agent-policy.yaml --server <name> --tool <tool> [--args '{"sql":"SELECT 1"}']
-  mcp-guard replay-attack [--policy agent-policy.yaml] [--json]
-  mcp-guard suggest [--audit .mcp-guard/audit.jsonl] [--emit-policy]
-  mcp-guard patch --client antigravity|claude|cursor|vscode|kiro|windsurf|gemini|opencode|codex [--file <mcp.json>] [--policy agent-policy.yaml]
+  mcp-pinlock init [--preset default|strict|postgres-readonly|filesystem-sandbox|github-safe|nextjs-fullstack] [--out agent-policy.yaml]
+  mcp-pinlock wrap --server <name> [--policy agent-policy.yaml] [--lock mcp-pinlock.lock.json] [--audit .mcp-pinlock/audit.jsonl] -- <cmd> [args...]
+  mcp-pinlock pin --server <name> [--policy agent-policy.yaml] [--lock mcp-pinlock.lock.json] -- <cmd> [args...]
+  mcp-pinlock scan --server <name> [--policy agent-policy.yaml] [--lock mcp-pinlock.lock.json] -- <cmd> [args...]
+  mcp-pinlock check --policy agent-policy.yaml --server <name> --tool <tool> [--args '{"sql":"SELECT 1"}']
+  mcp-pinlock replay-attack [--policy agent-policy.yaml] [--json]
+  mcp-pinlock suggest [--audit .mcp-pinlock/audit.jsonl] [--emit-policy]
+  mcp-pinlock patch --client antigravity|claude|cursor|vscode|kiro|windsurf|gemini|opencode|codex [--file <mcp.json>] [--policy agent-policy.yaml]
 `);
 }
 
@@ -65,10 +65,10 @@ async function main(): Promise<void> {
     const { before, after } = splitAtDoubleDash(rest);
     const serverName = getFlag(before, "--server");
     if (!serverName || after.length === 0) {
-      throw new Error("Usage: mcp-guard wrap --server <name> [--policy agent-policy.yaml] -- <cmd> [args...]");
+      throw new Error("Usage: mcp-pinlock wrap --server <name> [--policy agent-policy.yaml] -- <cmd> [args...]");
     }
     const policyPath = resolve(getFlag(before, "--policy") ?? "agent-policy.yaml");
-    const lockPath = resolve(getFlag(before, "--lock") ?? "mcp-guard.lock.json");
+    const lockPath = resolve(getFlag(before, "--lock") ?? "mcp-pinlock.lock.json");
     const auditPath = getFlag(before, "--audit");
     const exitCode = await startProxy({
       serverName,
@@ -86,10 +86,10 @@ async function main(): Promise<void> {
     const { before, after } = splitAtDoubleDash(rest);
     const serverName = getFlag(before, "--server");
     if (!serverName || after.length === 0) {
-      throw new Error(`Usage: mcp-guard ${command} --server <name> [--policy ...] [--lock ...] -- <cmd> [args...]`);
+      throw new Error(`Usage: mcp-pinlock ${command} --server <name> [--policy ...] [--lock ...] -- <cmd> [args...]`);
     }
     const policyPath = getFlag(before, "--policy") ?? "agent-policy.yaml";
-    const lockPath = resolve(getFlag(before, "--lock") ?? "mcp-guard.lock.json");
+    const lockPath = resolve(getFlag(before, "--lock") ?? "mcp-pinlock.lock.json");
     const env = existsSync(policyPath) ? buildSafeEnv(loadPolicy(policyPath), serverName) : process.env;
     const tools = await fetchServerTools(after[0], after.slice(1), env);
     const findings = scanToolsForPoisoning(tools);
@@ -124,7 +124,7 @@ async function main(): Promise<void> {
     const toolName = getFlag(rest, "--tool");
     const rawArgs = getFlag(rest, "--args") ?? "{}";
     if (!serverName || !toolName) {
-      throw new Error("Usage: mcp-guard check --policy agent-policy.yaml --server <name> --tool <tool> [--args '<json>']");
+      throw new Error("Usage: mcp-pinlock check --policy agent-policy.yaml --server <name> --tool <tool> [--args '<json>']");
     }
     const policy = loadPolicy(policyPath);
     const decision = evaluateToolCall(policy, serverName, toolName, JSON.parse(rawArgs));
@@ -140,7 +140,7 @@ async function main(): Promise<void> {
     if (rest.includes("--json")) {
       console.log(JSON.stringify(report, null, 2));
     } else {
-      console.log(`\nmcp-guard red-team self-test against ${policyPath}\n`);
+      console.log(`\nmcp-pinlock red-team self-test against ${policyPath}\n`);
       for (const r of report.results) {
         const icon = r.blocked ? "BLOCKED" : "EXPOSED";
         console.log(`  [${icon}] ${r.title}`);
@@ -156,7 +156,7 @@ async function main(): Promise<void> {
   }
 
   if (command === "suggest") {
-    const auditPath = resolve(getFlag(rest, "--audit") ?? ".mcp-guard/audit.jsonl");
+    const auditPath = resolve(getFlag(rest, "--audit") ?? ".mcp-pinlock/audit.jsonl");
     const entries = readAudit(auditPath);
     if (rest.includes("--emit-policy")) {
       process.stdout.write(generateLeastPrivilegePolicyYaml(entries));
@@ -179,7 +179,7 @@ async function main(): Promise<void> {
     const targetFile = fileFlag ? resolve(fileFlag) : client ? defaultConfigPath(client) : undefined;
     if (!targetFile) {
       throw new Error(
-        "Usage: mcp-guard patch --client antigravity|claude|cursor|vscode|kiro|windsurf|gemini|opencode|codex [--file <mcp.json>] [--policy agent-policy.yaml]",
+        "Usage: mcp-pinlock patch --client antigravity|claude|cursor|vscode|kiro|windsurf|gemini|opencode|codex [--file <mcp.json>] [--policy agent-policy.yaml]",
       );
     }
     const result = patchMcpConfig(targetFile, policyPath);

@@ -2,10 +2,10 @@
 
 ## Reporting a Vulnerability
 
-Please report security vulnerabilities privately via [GitHub Security Advisories](https://github.com/AbhiChokshi/mcp-guard/security/advisories/new).
+Please report security vulnerabilities privately via [GitHub Security Advisories](https://github.com/AbhiChokshi/mcp-pinlock/security/advisories/new).
 
 Include:
-- Affected version (`mcp-guard` CLI or IDE extension)
+- Affected version (`mcp-pinlock` CLI or IDE extension)
 - Minimal reproduction policy + JSON-RPC payload
 - Impact summary
 

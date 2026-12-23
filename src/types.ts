@@ -24,7 +24,7 @@ export interface ServerPolicy {
   envAllow?: string[];
   /** Block tool descriptions that trigger poisoning/prompt-injection checks. */
   blockPoisonedTools?: boolean;
-  /** Block calls when the server schema differs from mcp-guard.lock.json. */
+  /** Block calls when the server schema differs from mcp-pinlock.lock.json. */
   enforcePin?: boolean;
   tools?: Record<string, ToolConstraint>;
 }

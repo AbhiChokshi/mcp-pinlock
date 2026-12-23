@@ -29,14 +29,14 @@ function sendJsonLine(stream: NodeJS.WritableStream, msg: JsonRpcMessage): void 
 }
 
 function logStderr(serverName: string, message: string): void {
-  process.stderr.write(`[mcp-guard:${serverName}] ${message}\n`);
+  process.stderr.write(`[mcp-pinlock:${serverName}] ${message}\n`);
 }
 
 export function startProxy(options: ProxyOptions): Promise<number> {
   const policy: PolicyConfig = loadPolicy(options.policyPath);
   const serverPolicy = getServerPolicy(policy, options.serverName);
-  const lockPath = options.lockPath ?? "mcp-guard.lock.json";
-  const auditPath = options.auditPath ?? policy.defaults?.auditPath ?? ".mcp-guard/audit.jsonl";
+  const lockPath = options.lockPath ?? "mcp-pinlock.lock.json";
+  const auditPath = options.auditPath ?? policy.defaults?.auditPath ?? ".mcp-pinlock/audit.jsonl";
   const rateLimiter = new RateLimiter();
 
   const childEnv = buildSafeEnv(policy, options.serverName, process.env);
@@ -59,7 +59,7 @@ export function startProxy(options: ProxyOptions): Promise<number> {
     const toolArgs = msg.params?.arguments ?? {};
 
     if (pinViolation && serverPolicy.enforcePin) {
-      const reason = `Server '${options.serverName}' failed schema pin verification (possible rug-pull). Run 'mcp-guard pin' after reviewing changes.`;
+      const reason = `Server '${options.serverName}' failed schema pin verification (possible rug-pull). Run 'mcp-pinlock pin' after reviewing changes.`;
       appendAudit(auditPath, {
         ts: new Date().toISOString(),
         server: options.serverName,
@@ -74,7 +74,7 @@ export function startProxy(options: ProxyOptions): Promise<number> {
         sendJsonLine(process.stdout, {
           jsonrpc: "2.0",
           id: msg.id,
-          error: { code: -32002, message: `[mcp-guard] ${reason}` },
+          error: { code: -32002, message: `[mcp-pinlock] ${reason}` },
         });
       }
       return;
@@ -101,7 +101,7 @@ export function startProxy(options: ProxyOptions): Promise<number> {
         sendJsonLine(process.stdout, {
           jsonrpc: "2.0",
           id: msg.id,
-          error: { code: -32001, message: `[mcp-guard] Denied: ${decision.reason}` },
+          error: { code: -32001, message: `[mcp-pinlock] Denied: ${decision.reason}` },
         });
       }
       return;
@@ -115,7 +115,7 @@ export function startProxy(options: ProxyOptions): Promise<number> {
         sendJsonLine(process.stdout, {
           jsonrpc: "2.0",
           id: msg.id,
-          error: { code: -32003, message: `[mcp-guard] Approval required: ${askReason}` },
+          error: { code: -32003, message: `[mcp-pinlock] Approval required: ${askReason}` },
         });
       }
       return;
@@ -328,7 +328,7 @@ export function fetchServerTools(
       params: {
         protocolVersion: "2024-11-05",
         capabilities: {},
-        clientInfo: { name: "mcp-guard", version: "0.1.0" },
+        clientInfo: { name: "mcp-pinlock", version: "0.1.0" },
       },
     });
   });

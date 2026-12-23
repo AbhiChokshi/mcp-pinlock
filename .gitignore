@@ -3,6 +3,6 @@ dist/
 dist-test/
 *.vsix
 *.bak
-.mcp-guard/
+.mcp-pinlock/
 .DS_Store
 *.log

@@ -1,12 +1,12 @@
 {
-  "name": "@abhichokshi/mcp-guard",
+  "name": "@abhichokshi/mcp-pinlock",
   "version": "0.3.0",
   "description": "Zero-trust RBAC firewall, cryptographic schema pinning, built-in red-team replay-attack suite, and multi-IDE plugin/extension for MCP.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "mcp-guard": "./dist/cli.js"
+    "mcp-pinlock": "./dist/cli.js"
   },
   "files": [
     "dist",
@@ -42,7 +42,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/AbhiChokshi/mcp-guard.git"
+    "url": "https://github.com/AbhiChokshi/mcp-pinlock.git"
   },
   "engines": {
     "node": ">=20.0.0"

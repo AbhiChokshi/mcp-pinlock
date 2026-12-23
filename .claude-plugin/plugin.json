@@ -1,5 +1,5 @@
 {
-  "name": "mcp-guard",
+  "name": "mcp-pinlock",
   "version": "0.3.0",
   "description": "Zero-trust RBAC firewall, SHA-256 schema pinning, built-in red-team replay-attack suite, and least-privilege policy generator for MCP servers.",
   "author": {

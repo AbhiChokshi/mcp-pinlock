@@ -44,10 +44,10 @@ function runProxySession(args: string[], messages: Array<Record<string, unknown>
 
 describe("end-to-end stdio proxy", () => {
   it("allows safe SQL, blocks DROP, blocks path traversal, and enforces schema pins", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "mcp-guard-e2e-"));
+    const dir = mkdtempSync(join(tmpdir(), "mcp-pinlock-e2e-"));
     try {
       const policyPath = join(dir, "agent-policy.yaml");
-      const lockPath = join(dir, "mcp-guard.lock.json");
+      const lockPath = join(dir, "mcp-pinlock.lock.json");
       const auditPath = join(dir, "audit.jsonl");
 
       writeFileSync(

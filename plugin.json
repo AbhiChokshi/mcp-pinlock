@@ -1,11 +1,11 @@
 {
-  "name": "mcp-guard",
+  "name": "mcp-pinlock",
   "version": "0.3.0",
   "description": "Zero-trust RBAC firewall, SHA-256 schema pinning, built-in red-team replay-attack suite, and least-privilege policy tooling for MCP servers.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Initialize a strict mcp-guard policy for this project and run replay-attack to test it",
+    "Initialize a strict mcp-pinlock policy for this project and run replay-attack to test it",
     "Scan my MCP config for missing guardrails and pin clean tool schemas",
-    "Generate a tightened least-privilege agent-policy.yaml from .mcp-guard/audit.jsonl"
+    "Generate a tightened least-privilege agent-policy.yaml from .mcp-pinlock/audit.jsonl"
   ]
 }

@@ -7,7 +7,7 @@ import { codexTomlSnippet, defaultConfigPath, patchMcpConfig } from "../src/patc
 
 describe("mcp.json patcher", () => {
   it("wraps mcpServers entries safely, creates backup, and avoids double wrapping", () => {
-    const dir = mkdtempSync(join(tmpdir(), "mcp-guard-patch-"));
+    const dir = mkdtempSync(join(tmpdir(), "mcp-pinlock-patch-"));
     try {
       const cfg = join(dir, "mcp.json");
       writeFileSync(
@@ -21,7 +21,7 @@ describe("mcp.json patcher", () => {
       const patched = JSON.parse(readFileSync(cfg, "utf8")) as {
         mcpServers: { postgres: { command: string; args: string[] } };
       };
-      assert.equal(patched.mcpServers.postgres.command, "mcp-guard");
+      assert.equal(patched.mcpServers.postgres.command, "mcp-pinlock");
       assert.ok(patched.mcpServers.postgres.args.includes("wrap"));
       assert.ok(patched.mcpServers.postgres.args.includes("pg-mcp"));
 
@@ -34,7 +34,7 @@ describe("mcp.json patcher", () => {
   });
 
   it("wraps VS Code 'servers' and OpenCode 'mcp.servers' array commands", () => {
-    const dir = mkdtempSync(join(tmpdir(), "mcp-guard-multi-"));
+    const dir = mkdtempSync(join(tmpdir(), "mcp-pinlock-multi-"));
     try {
       const vsCfg = join(dir, "vscode-mcp.json");
       writeFileSync(vsCfg, JSON.stringify({ servers: { fs: { command: "npx", args: ["-y", "fs-mcp"] } } }));
@@ -51,7 +51,7 @@ describe("mcp.json patcher", () => {
       const patchedOc = JSON.parse(readFileSync(ocCfg, "utf8")) as {
         mcp: { servers: { db: { command: string[] } } };
       };
-      assert.equal(patchedOc.mcp.servers.db.command[0], "mcp-guard");
+      assert.equal(patchedOc.mcp.servers.db.command[0], "mcp-pinlock");
       assert.ok(patchedOc.mcp.servers.db.command.includes("pg-mcp"));
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -64,6 +64,6 @@ describe("mcp.json patcher", () => {
     assert.ok(defaultConfigPath("gemini", "/tmp/nonexistent").endsWith(".gemini/settings.json"));
     const snippet = codexTomlSnippet("postgres", "npx", ["-y", "pg-mcp"], "/p/agent-policy.yaml");
     assert.ok(snippet.includes("[mcp_servers.postgres]"));
-    assert.ok(snippet.includes('"mcp-guard"'));
+    assert.ok(snippet.includes('"mcp-pinlock"'));
   });
 });

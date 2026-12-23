@@ -116,7 +116,7 @@ export function runRedTeamSuite(policy: PolicyConfig, cwd = process.cwd()): RedT
   const blockedCount = results.filter((r) => r.blocked).length;
   const total = results.length;
   const color = blockedCount === total ? "brightgreen" : blockedCount >= total - 1 ? "yellow" : "red";
-  const badgeMarkdown = `![mcp-guard score](https://img.shields.io/badge/mcp--guard-${blockedCount}%2F${total}%20blocked-${color})`;
+  const badgeMarkdown = `![mcp-pinlock score](https://img.shields.io/badge/mcp--pinlock-${blockedCount}%2F${total}%20blocked-${color})`;
 
   return {
     total,

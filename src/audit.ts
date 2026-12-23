@@ -137,7 +137,7 @@ export function generateLeastPrivilegePolicyYaml(entries: AuditEntry[]): string 
       action: "deny",
       blockPoisonedTools: true,
       enforcePin: true,
-      auditPath: ".mcp-guard/audit.jsonl",
+      auditPath: ".mcp-pinlock/audit.jsonl",
     },
     servers: {},
   };

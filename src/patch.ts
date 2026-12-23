@@ -65,7 +65,7 @@ export function codexTomlSnippet(serverName: string, command: string, args: stri
   const absPolicy = resolve(policyPath);
   const fullArgs = ["wrap", "--server", serverName, "--policy", absPolicy, "--", command, ...args];
   const quoted = fullArgs.map((a) => JSON.stringify(a)).join(", ");
-  return `[mcp_servers.${serverName}]\ncommand = "mcp-guard"\nargs = [${quoted}]\n`;
+  return `[mcp_servers.${serverName}]\ncommand = "mcp-pinlock"\nargs = [${quoted}]\n`;
 }
 
 interface RawServerEntry {
@@ -92,7 +92,7 @@ export function patchMcpConfig(
   }
   if (absFile.endsWith(".toml")) {
     throw new Error(
-      `TOML configs (such as Codex config.toml) are not auto-rewritten to avoid mangling comments. Run 'mcp-guard patch --client codex' to print a copy-paste snippet.`,
+      `TOML configs (such as Codex config.toml) are not auto-rewritten to avoid mangling comments. Run 'mcp-pinlock patch --client codex' to print a copy-paste snippet.`,
     );
   }
   const rawText = readFileSync(absFile, "utf8");
@@ -122,7 +122,7 @@ export function patchMcpConfig(
 
   const wrappedServers: string[] = [];
   const skippedServers: string[] = [];
-  const wrapper = options.wrapperCommand ?? "mcp-guard";
+  const wrapper = options.wrapperCommand ?? "mcp-pinlock";
   const absPolicy = resolve(policyPath);
 
   for (const [name, entry] of Object.entries(servers)) {
@@ -133,7 +133,7 @@ export function patchMcpConfig(
 
     // OpenCode stores command as string[] (e.g. ["npx", "-y", "pg-mcp"]).
     if (Array.isArray(entry.command)) {
-      if (entry.command.length === 0 || entry.command[0] === wrapper || entry.command.includes("mcp-guard")) {
+      if (entry.command.length === 0 || entry.command[0] === wrapper || entry.command.includes("mcp-pinlock")) {
         skippedServers.push(name);
         continue;
       }
@@ -151,7 +151,7 @@ export function patchMcpConfig(
       continue;
     }
     const existingArgs = Array.isArray(entry.args) ? entry.args : [];
-    if (entry.command === wrapper || existingArgs.includes("mcp-guard")) {
+    if (entry.command === wrapper || existingArgs.includes("mcp-pinlock")) {
       skippedServers.push(name);
       continue;
     }

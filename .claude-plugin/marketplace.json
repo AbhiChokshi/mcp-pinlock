@@ -1,6 +1,6 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "mcp-guard",
+  "name": "mcp-pinlock",
   "description": "Zero-trust RBAC firewall, schema pinning, and replay-attack red-team suite for MCP servers.",
   "owner": {
     "name": "Abhi Chokshi",
@@ -8,7 +8,7 @@
   },
   "plugins": [
     {
-      "name": "mcp-guard",
+      "name": "mcp-pinlock",
       "description": "Secure, pin, red-team test, and tighten MCP server permissions across IDEs.",
       "source": "./",
       "category": "security"

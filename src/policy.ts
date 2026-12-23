@@ -52,7 +52,7 @@ export function loadPolicy(policyPath: string): PolicyConfig {
       envAllow: obj.defaults?.envAllow ?? DEFAULT_ENV_ALLOW,
       blockPoisonedTools: obj.defaults?.blockPoisonedTools ?? true,
       enforcePin: obj.defaults?.enforcePin ?? true,
-      auditPath: obj.defaults?.auditPath ?? ".mcp-guard/audit.jsonl",
+      auditPath: obj.defaults?.auditPath ?? ".mcp-pinlock/audit.jsonl",
     },
     servers: obj.servers && typeof obj.servers === "object" ? obj.servers : {},
   };

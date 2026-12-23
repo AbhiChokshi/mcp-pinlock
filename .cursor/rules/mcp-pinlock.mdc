@@ -1,5 +1,5 @@
 ---
-description: Enforce zero-trust MCP security policies, schema pinning, and replay-attack verification with mcp-guard
+description: Enforce zero-trust MCP security policies, schema pinning, and replay-attack verification with mcp-pinlock
 globs:
   - "**/agent-policy.yaml"
   - "**/mcp.json"
@@ -9,5 +9,5 @@ alwaysApply: false
 
 When working with MCP servers or policies, follow `AGENTS.md`:
 - Scope grants strictly per server (no cross-server permission bleed).
-- Run `mcp-guard pin` before trusting new servers and `mcp-guard replay-attack` after editing `agent-policy.yaml`.
+- Run `mcp-pinlock pin` before trusting new servers and `mcp-pinlock replay-attack` after editing `agent-policy.yaml`.
 - Never place raw secrets in `agent-policy.yaml` — only env var names under `envAllow`.

@@ -1,12 +1,12 @@
-# Contributing to mcp-guard
+# Contributing to mcp-pinlock
 
 Thanks for helping make agentic coding safer!
 
 ## Local Setup
 
 ```bash
-git clone https://github.com/AbhiChokshi/mcp-guard.git
-cd mcp-guard
+git clone https://github.com/AbhiChokshi/mcp-pinlock.git
+cd mcp-pinlock
 npm install
 npm test
 ```

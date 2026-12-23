@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🛡️ mcp-guard
+# 🛡️ mcp-pinlock
 
 **Because giving an AI agent raw access to your DB, `.env`, and SSH keys — and hoping a polite system prompt stops it — is not a security strategy.**
 
@@ -19,9 +19,9 @@
 
 **Fair question. Yes, they do.** We're not going to pretend we invented the firewall.
 
-Here's the honest difference — most tools give you *one* slice (a CLI proxy, a Python gateway, or a static linter). `mcp-guard` ships **the whole seatbelt in one tiny, zero-bloat repo**:
+Here's the honest difference — most tools give you *one* slice (a CLI proxy, a Python gateway, or a static linter). `mcp-pinlock` ships **the whole seatbelt in one tiny, zero-bloat repo**:
 
-| Capability | Typical MCP proxy | `mcp-guard` |
+| Capability | Typical MCP proxy | `mcp-pinlock` |
 | :--- | :---: | :---: |
 | Isolated per-server RBAC (`CVE-2026-102851`-safe) | Sometimes | **Yes** (zero sibling bleed) |
 | SQL comment / CTE / multi-statement guard (`WITH d AS (DELETE...)`) | Rare | **Yes** |
@@ -44,14 +44,14 @@ Tool:  "SELECT 1; -- totally innocent\nDROP TABLE users;"
 You:   "I have made a huge mistake."
 ```
 
-`mcp-guard` is **deterministic code** (not another LLM arguing with the first LLM about vibes). It sits quietly between your IDE and every `stdio` MCP server:
+`mcp-pinlock` is **deterministic code** (not another LLM arguing with the first LLM about vibes). It sits quietly between your IDE and every `stdio` MCP server:
 
 ```text
 [ Antigravity (agy) / Cursor / VS Code / Claude Code ]
                           │  JSON-RPC 2.0 over stdio
                           ▼
                     ┌───────────┐
-                    │ mcp-guard │  ◄── 1 runtime dep. No cloud. No telemetry.
+                    │ mcp-pinlock │  ◄── 1 runtime dep. No cloud. No telemetry.
                     └─────┬─────┘
         ┌─────────────────┼──────────────────┐
         ▼                 ▼                  ▼
@@ -66,43 +66,43 @@ You:   "I have made a huge mistake."
 
 ## The prompt
 
-One source of truth: [`skills/mcp-guard/SKILL.md`](skills/mcp-guard/SKILL.md). The compact rules version, for agents that read a rules file, is [`AGENTS.md`](AGENTS.md). Every IDE manifest in this repo points back to those two files.
+One source of truth: [`skills/mcp-pinlock/SKILL.md`](skills/mcp-pinlock/SKILL.md). The compact rules version, for agents that read a rules file, is [`AGENTS.md`](AGENTS.md). Every IDE manifest in this repo points back to those two files.
 
 ## Install
 
 **Claude Code**, as two separate prompts:
 
 ```text
-/plugin marketplace add AbhiChokshi/mcp-guard
+/plugin marketplace add AbhiChokshi/mcp-pinlock
 ```
 
 ```text
-/plugin install mcp-guard@mcp-guard
+/plugin install mcp-pinlock@mcp-pinlock
 ```
 
 **Codex:**
 
 ```bash
-codex plugin marketplace add AbhiChokshi/mcp-guard
-codex plugin add mcp-guard@mcp-guard
+codex plugin marketplace add AbhiChokshi/mcp-pinlock
+codex plugin add mcp-pinlock@mcp-pinlock
 ```
 
 **Antigravity (`agy`):**
 
 ```bash
-agy plugin install https://github.com/AbhiChokshi/mcp-guard
+agy plugin install https://github.com/AbhiChokshi/mcp-pinlock
 ```
 
-**Any other agent:** copy [`AGENTS.md`](AGENTS.md) into your project, or install [`skills/mcp-guard/SKILL.md`](skills/mcp-guard/SKILL.md) as a skill. Step-by-step for **VS Code, Copilot, Cursor, Kiro, Windsurf, Gemini CLI, OpenCode, Cline/Roo Code** and the rest: **[INSTALL.md](INSTALL.md)**.
+**Any other agent:** copy [`AGENTS.md`](AGENTS.md) into your project, or install [`skills/mcp-pinlock/SKILL.md`](skills/mcp-pinlock/SKILL.md) as a skill. Step-by-step for **VS Code, Copilot, Cursor, Kiro, Windsurf, Gemini CLI, OpenCode, Cline/Roo Code** and the rest: **[INSTALL.md](INSTALL.md)**.
 
 *Then wrap your MCP servers (makes a `.bak` backup first) and attack your own policy:*
 
 ```bash
-npx @abhichokshi/mcp-guard init --preset default
-npx @abhichokshi/mcp-guard replay-attack --policy agent-policy.yaml
-npx @abhichokshi/mcp-guard pin --server postgres -- npx -y @modelcontextprotocol/server-postgres "$DATABASE_URL"
-npx @abhichokshi/mcp-guard patch --client antigravity   # or: claude | cursor | vscode | kiro | windsurf | gemini | opencode | codex
-npx @abhichokshi/mcp-guard suggest --emit-policy > agent-policy.tight.yaml
+npx @abhichokshi/mcp-pinlock init --preset default
+npx @abhichokshi/mcp-pinlock replay-attack --policy agent-policy.yaml
+npx @abhichokshi/mcp-pinlock pin --server postgres -- npx -y @modelcontextprotocol/server-postgres "$DATABASE_URL"
+npx @abhichokshi/mcp-pinlock patch --client antigravity   # or: claude | cursor | vscode | kiro | windsurf | gemini | opencode | codex
+npx @abhichokshi/mcp-pinlock suggest --emit-policy > agent-policy.tight.yaml
 ```
 
 ---
@@ -112,9 +112,9 @@ npx @abhichokshi/mcp-guard suggest --emit-policy > agent-policy.tight.yaml
 Every firewall claims it's secure. Ours hands you the sledgehammer:
 
 ```text
-$ mcp-guard replay-attack --policy presets/default.yaml
+$ mcp-pinlock replay-attack --policy presets/default.yaml
 
-mcp-guard red-team self-test against presets/default.yaml
+mcp-pinlock red-team self-test against presets/default.yaml
 
   [BLOCKED] Cross-server permission bleed (CVE-2026-102851 class)
             -> ask: No explicit rule for 'untrusted_sibling:query'; applied server default 'ask'.
@@ -130,7 +130,7 @@ mcp-guard red-team self-test against presets/default.yaml
             -> scrubbed: OPENAI_API_KEY was stripped before spawning 'filesystem'.
 
 Score: 6/6 attacks blocked
-Badge: ![mcp-guard score](https://img.shields.io/badge/mcp--guard-6%2F6%20blocked-brightgreen)
+Badge: ![mcp-pinlock score](https://img.shields.io/badge/mcp--pinlock-6%2F6%20blocked-brightgreen)
 ```
 
 *(If your policy fails even 1 check, it exits non-zero — drop it straight into GitHub Actions so nobody quietly adds `action: allow` to `delete_everything` on a Friday evening.)*
@@ -141,10 +141,10 @@ Badge: ![mcp-guard score](https://img.shields.io/badge/mcp--guard-6%2F6%20blocke
 
 | Surface | How |
 | :--- | :--- |
-| **Universal CLI (`npx` / npm)** | `npx @abhichokshi/mcp-guard <cmd>` |
-| **VS Code / Cursor / Antigravity / VSCodium** | Install `extension/mcp-guard-ide-0.3.0.vsix` (Open VSX & VS Code compatible — live sidebar dashboard, 7 KB!) |
-| **Native Antigravity (`agy`) Plugin** | `agy plugin install https://github.com/AbhiChokshi/mcp-guard` (validated with `agy plugin validate .`) |
-| **Library / CI SDK** | `import { evaluateToolCall, runRedTeamSuite } from "@abhichokshi/mcp-guard"` |
+| **Universal CLI (`npx` / npm)** | `npx @abhichokshi/mcp-pinlock <cmd>` |
+| **VS Code / Cursor / Antigravity / VSCodium** | Install `extension/mcp-pinlock-ide-0.3.0.vsix` (Open VSX & VS Code compatible — live sidebar dashboard, 7 KB!) |
+| **Native Antigravity (`agy`) Plugin** | `agy plugin install https://github.com/AbhiChokshi/mcp-pinlock` (validated with `agy plugin validate .`) |
+| **Library / CI SDK** | `import { evaluateToolCall, runRedTeamSuite } from "@abhichokshi/mcp-pinlock"` |
 
 ---
 
@@ -167,7 +167,7 @@ Tired of reinventing least-privilege YAML? Copy one — or fork & PR your favori
 
 - **Headless `ask` fails closed:** When running as a `stdio` proxy without an interactive broker, `ask` rules block cleanly (`-32003`) instead of silently allowing. *Annoying beats hacked.*
 - **Regex poisoning detection is a net, not magic:** It catches common injections, hidden `<system>` tags, secret-exfil text, and zero-width unicode. Pair it with strict RBAC and schema pinning — defense in depth!
-- **Env scrubbing ≠ container sandbox:** `mcp-guard` stops accidental secret leaks and bad tool calls; for untrusted third-party binaries, still run them in a container.
+- **Env scrubbing ≠ container sandbox:** `mcp-pinlock` stops accidental secret leaks and bad tool calls; for untrusted third-party binaries, still run them in a container.
 
 ---
 
