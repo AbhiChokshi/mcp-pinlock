@@ -1,0 +1,30 @@
+version: 1
+defaults:
+  action: deny
+  blockPoisonedTools: true
+  enforcePin: true
+  auditPath: .mcp-guard/audit.jsonl
+
+servers:
+  github:
+    defaultAction: deny
+    envAllow:
+      - GITHUB_PERSONAL_ACCESS_TOKEN
+      - GITHUB_TOKEN
+    tools:
+      "get_*":
+        action: allow
+      "list_*":
+        action: allow
+      "search_*":
+        action: allow
+      create_branch:
+        action: allow
+      create_pull_request:
+        action: ask
+      push_files:
+        action: ask
+      merge_pull_request:
+        action: deny
+      delete_repository:
+        action: deny

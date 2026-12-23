@@ -1,0 +1,75 @@
+{
+  "name": "mcp-guard-ide",
+  "displayName": "MCP Guard — Firewall & Audit",
+  "description": "Zero-trust RBAC policy dashboard, schema pin monitor, and audit viewer for MCP servers in VS Code, Cursor, and Antigravity.",
+  "version": "0.1.0",
+  "publisher": "AbhiChokshi",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AbhiChokshi/mcp-guard.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Security",
+    "AI",
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:mcpGuard.dashboard",
+    "onCommand:mcpGuard.openDashboard",
+    "onCommand:mcpGuard.initPolicy",
+    "onCommand:mcpGuard.patchConfig"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "mcpGuard",
+          "title": "MCP Guard",
+          "icon": "media/shield.svg"
+        }
+      ]
+    },
+    "views": {
+      "mcpGuard": [
+        {
+          "type": "webview",
+          "id": "mcpGuard.dashboard",
+          "name": "Policy & Audit"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "mcpGuard.openDashboard",
+        "title": "MCP Guard: Open Dashboard"
+      },
+      {
+        "command": "mcpGuard.initPolicy",
+        "title": "MCP Guard: Init agent-policy.yaml"
+      },
+      {
+        "command": "mcpGuard.patchConfig",
+        "title": "MCP Guard: Patch IDE mcp.json"
+      },
+      {
+        "command": "mcpGuard.refresh",
+        "title": "MCP Guard: Refresh Audit View"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p tsconfig.json",
+    "package": "npm run compile && npx vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.2",
+    "typescript": "^5.7.0"
+  }
+}

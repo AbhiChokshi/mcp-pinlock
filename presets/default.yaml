@@ -1,0 +1,60 @@
+version: 1
+defaults:
+  action: ask
+  blockPoisonedTools: true
+  enforcePin: true
+  auditPath: .mcp-guard/audit.jsonl
+  envAllow:
+    - PATH
+    - HOME
+    - USER
+    - LANG
+    - TERM
+    - TMPDIR
+    - NODE_ENV
+
+servers:
+  filesystem:
+    defaultAction: deny
+    tools:
+      read_file:
+        action: allow
+        paths:
+          deny:
+            - "**/.env"
+            - "**/.env.*"
+            - "**/.ssh/**"
+            - "**/.git/**"
+            - "**/id_rsa*"
+            - "**/*.pem"
+      list_directory:
+        action: allow
+      write_file:
+        action: ask
+        paths:
+          deny:
+            - "**/.env*"
+            - "**/.github/workflows/**"
+            - "**/.ssh/**"
+
+  postgres:
+    defaultAction: deny
+    envAllow:
+      - DATABASE_URL
+    tools:
+      query:
+        action: allow
+        sql:
+          allow:
+            - SELECT
+            - WITH
+          deny:
+            - DROP
+            - TRUNCATE
+            - ALTER
+            - DELETE
+            - UPDATE
+            - INSERT
+            - GRANT
+            - REVOKE
+        rateLimitPerMinute: 30

@@ -1,0 +1,42 @@
+version: 1
+defaults:
+  action: deny
+  blockPoisonedTools: true
+  enforcePin: true
+  auditPath: .mcp-guard/audit.jsonl
+
+servers:
+  filesystem:
+    defaultAction: deny
+    tools:
+      read_file:
+        action: allow
+        paths:
+          deny:
+            - "**/.env"
+            - "**/.env.*"
+            - "**/.ssh/**"
+            - "**/id_rsa*"
+            - "**/*.pem"
+            - "**/*.key"
+            - "/etc/shadow"
+            - "/etc/passwd"
+      search_files:
+        action: allow
+      list_directory:
+        action: allow
+      write_file:
+        action: allow
+        paths:
+          allow:
+            - "src/**"
+            - "lib/**"
+            - "test/**"
+            - "tests/**"
+            - "docs/**"
+          deny:
+            - "**/.env*"
+            - "**/.git/**"
+            - "**/.github/workflows/**"
+      delete_file:
+        action: deny

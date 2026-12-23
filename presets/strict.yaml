@@ -1,0 +1,43 @@
+version: 1
+defaults:
+  action: deny
+  blockPoisonedTools: true
+  enforcePin: true
+  auditPath: .mcp-guard/audit.jsonl
+
+servers:
+  filesystem:
+    defaultAction: deny
+    tools:
+      read_file:
+        action: allow
+        maxArgBytes: 4096
+        paths:
+          allow:
+            - "src/**"
+            - "tests/**"
+            - "README.md"
+            - "package.json"
+          deny:
+            - "**/.env*"
+            - "**/.ssh/**"
+            - "**/*.key"
+            - "**/*.pem"
+      write_file:
+        action: deny
+
+  fetch:
+    defaultAction: deny
+    tools:
+      fetch:
+        action: allow
+        domains:
+          allow:
+            - "docs.*"
+            - "developer.mozilla.org"
+            - "api.github.com"
+          deny:
+            - "169.254.169.254"
+            - "localhost"
+            - "127.0.0.1"
+        rateLimitPerMinute: 20

@@ -1,0 +1,41 @@
+version: 1
+defaults:
+  action: deny
+  blockPoisonedTools: true
+  enforcePin: true
+  auditPath: .mcp-guard/audit.jsonl
+
+servers:
+  postgres:
+    defaultAction: deny
+    envAllow:
+      - DATABASE_URL
+      - PGHOST
+      - PGPORT
+      - PGUSER
+      - PGPASSWORD
+      - PGDATABASE
+    tools:
+      "*query*":
+        action: allow
+        sql:
+          allow:
+            - SELECT
+            - WITH
+          deny:
+            - INSERT
+            - UPDATE
+            - DELETE
+            - DROP
+            - ALTER
+            - TRUNCATE
+            - CREATE
+            - GRANT
+            - REVOKE
+            - COPY
+        rateLimitPerMinute: 30
+        maxArgBytes: 16384
+      "list_*":
+        action: allow
+      "describe_*":
+        action: allow

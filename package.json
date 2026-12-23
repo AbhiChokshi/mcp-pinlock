@@ -1,0 +1,51 @@
+{
+  "name": "@abhichokshi/mcp-guard",
+  "version": "0.1.0",
+  "description": "Zero-trust RBAC firewall, cryptographic schema pinning, and least-privilege recommender for MCP across VS Code, Cursor, Antigravity, and Claude Code.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "mcp-guard": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "presets",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run build:test && node --test dist-test/test/*.test.js",
+    "clean": "rm -rf dist dist-test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "security",
+    "rbac",
+    "firewall",
+    "ai-agents",
+    "cursor",
+    "vscode",
+    "antigravity",
+    "claude-code"
+  ],
+  "author": "Abhi Chokshi",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AbhiChokshi/mcp-guard.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

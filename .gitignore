@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-test/
+*.vsix
+*.bak
+.mcp-guard/
+.DS_Store
+*.log
