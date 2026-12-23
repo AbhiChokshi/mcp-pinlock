@@ -1,7 +1,8 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { stringify as stringifyYaml } from "yaml";
 import { extractPaths, extractSqlStrings, extractSqlVerbs } from "./policy.js";
-import type { AuditEntry, SuggestionItem } from "./types.js";
+import type { AuditEntry, PolicyConfig, SuggestionItem } from "./types.js";
 
 const SECRET_KEY_RE = /(password|passwd|secret|token|api[_-]?key|authorization|bearer|cookie|private[_-]?key)/i;
 const SECRET_VALUE_RES = [
@@ -123,4 +124,39 @@ export function buildLeastPrivilegeSuggestions(entries: AuditEntry[]): Suggestio
         recommendation,
       };
     });
+}
+
+/**
+ * Generate a minimal, least-privilege agent-policy.yaml strictly from observed allowed tool calls.
+ */
+export function generateLeastPrivilegePolicyYaml(entries: AuditEntry[]): string {
+  const suggestions = buildLeastPrivilegeSuggestions(entries);
+  const policy: PolicyConfig = {
+    version: 1,
+    defaults: {
+      action: "deny",
+      blockPoisonedTools: true,
+      enforcePin: true,
+      auditPath: ".mcp-guard/audit.jsonl",
+    },
+    servers: {},
+  };
+
+  for (const s of suggestions) {
+    if (s.observedCalls === s.deniedCalls) continue;
+    policy.servers[s.server] ??= { defaultAction: "deny", tools: {} };
+    const tools = policy.servers[s.server].tools!;
+    const constraint: NonNullable<PolicyConfig["servers"][string]["tools"]>[string] = {
+      action: "allow",
+    };
+    if (s.observedSqlVerbs.length > 0) {
+      constraint.sql = { allow: s.observedSqlVerbs };
+    }
+    if (s.observedPaths.length > 0) {
+      constraint.paths = { allow: s.observedPaths, deny: ["**/.env*", "**/.ssh/**"] };
+    }
+    tools[s.tool] = constraint;
+  }
+
+  return stringifyYaml(policy);
 }

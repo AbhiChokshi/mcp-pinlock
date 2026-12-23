@@ -1,0 +1,14 @@
+---
+name: mcp-guard
+description: Configure, pin, red-team test, and tighten zero-trust RBAC policies for MCP servers using mcp-guard. Use when securing MCP configs, fixing tool permissions, auditing .mcp-guard/audit.jsonl, or checking for rug-pull/tool-poisoning risks.
+---
+
+# mcp-guard Workflow
+
+1. **Initialize policy:** `npx @abhichokshi/mcp-guard init --preset <default|strict|postgres-readonly|filesystem-sandbox|github-safe|nextjs-fullstack>`
+2. **Pin clean tool schemas:** `npx @abhichokshi/mcp-guard pin --server <name> -- <cmd> [args...]`
+3. **Attack your own policy (6-case red-team self-test):** `npx @abhichokshi/mcp-guard replay-attack --policy agent-policy.yaml`
+4. **Wrap IDE MCP config (with `.bak` backup):** `npx @abhichokshi/mcp-guard patch --client <antigravity|cursor|vscode|claude>`
+5. **Auto-tighten from real usage:** `npx @abhichokshi/mcp-guard suggest --emit-policy`
+
+Always confirm with the user before overwriting an existing `agent-policy.yaml` or `mcp-guard.lock.json`.

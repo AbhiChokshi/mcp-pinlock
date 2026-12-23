@@ -1,7 +1,7 @@
 {
   "name": "@abhichokshi/mcp-guard",
-  "version": "0.1.0",
-  "description": "Zero-trust RBAC firewall, cryptographic schema pinning, and least-privilege recommender for MCP across VS Code, Cursor, Antigravity, and Claude Code.",
+  "version": "0.2.0",
+  "description": "Zero-trust RBAC firewall, cryptographic schema pinning, built-in red-team replay-attack suite, and cross-IDE plugin/extension for MCP.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -11,6 +11,7 @@
   "files": [
     "dist",
     "presets",
+    "antigravity-plugin",
     "README.md",
     "LICENSE"
   ],

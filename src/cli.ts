@@ -2,11 +2,12 @@
 import { copyFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildLeastPrivilegeSuggestions, readAudit } from "./audit.js";
+import { buildLeastPrivilegeSuggestions, generateLeastPrivilegePolicyYaml, readAudit } from "./audit.js";
 import { defaultConfigPath, patchMcpConfig, type IdeClient } from "./patch.js";
 import { buildServerLock, compareWithPin, loadLockfile, saveLockfile, scanToolsForPoisoning } from "./pin.js";
 import { buildSafeEnv, evaluateToolCall, loadPolicy } from "./policy.js";
 import { fetchServerTools, startProxy } from "./proxy.js";
+import { runRedTeamSuite } from "./redteam.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PRESETS_DIR = resolve(__dirname, "..", "presets");
@@ -20,7 +21,8 @@ Usage:
   mcp-guard pin --server <name> [--policy agent-policy.yaml] [--lock mcp-guard.lock.json] -- <cmd> [args...]
   mcp-guard scan --server <name> [--policy agent-policy.yaml] [--lock mcp-guard.lock.json] -- <cmd> [args...]
   mcp-guard check --policy agent-policy.yaml --server <name> --tool <tool> [--args '{"sql":"SELECT 1"}']
-  mcp-guard suggest [--audit .mcp-guard/audit.jsonl]
+  mcp-guard replay-attack [--policy agent-policy.yaml] [--json]
+  mcp-guard suggest [--audit .mcp-guard/audit.jsonl] [--emit-policy]
   mcp-guard patch --client cursor|vscode|antigravity|claude [--file <mcp.json>] [--policy agent-policy.yaml]
 `);
 }
@@ -131,9 +133,35 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (command === "replay-attack") {
+    const policyPath = resolve(getFlag(rest, "--policy") ?? "agent-policy.yaml");
+    const policy = loadPolicy(policyPath);
+    const report = runRedTeamSuite(policy);
+    if (rest.includes("--json")) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(`\nmcp-guard red-team self-test against ${policyPath}\n`);
+      for (const r of report.results) {
+        const icon = r.blocked ? "BLOCKED" : "EXPOSED";
+        console.log(`  [${icon}] ${r.title}`);
+        console.log(`            -> ${r.action}: ${r.reason}`);
+      }
+      console.log(`\nScore: ${report.score} attacks blocked`);
+      console.log(`Badge: ${report.badgeMarkdown}\n`);
+    }
+    if (report.blockedCount < report.total) {
+      process.exitCode = 1;
+    }
+    return;
+  }
+
   if (command === "suggest") {
     const auditPath = resolve(getFlag(rest, "--audit") ?? ".mcp-guard/audit.jsonl");
     const entries = readAudit(auditPath);
+    if (rest.includes("--emit-policy")) {
+      process.stdout.write(generateLeastPrivilegePolicyYaml(entries));
+      return;
+    }
     const suggestions = buildLeastPrivilegeSuggestions(entries);
     console.log(JSON.stringify({ auditPath, entriesAnalyzed: entries.length, suggestions }, null, 2));
     return;

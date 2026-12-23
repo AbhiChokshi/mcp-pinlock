@@ -1,119 +1,158 @@
-# mcp-guard
+<div align="center">
 
-**Zero-trust RBAC firewall, cryptographic schema pinning, and least-privilege recommender for Model Context Protocol (MCP) — across VS Code, Cursor, Antigravity, and Claude Code.**
+# 🛡️ mcp-guard
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%3E%3D20-green.svg)](package.json)
+**Because giving an AI agent raw access to your DB, `.env`, and SSH keys — and hoping a polite system prompt stops it — is not a security strategy.**
 
----
+[![License: MIT](https://img.shields.io/badge/License-MIT-00F5D4.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)](package.json)
+[![Runtime Deps](https://img.shields.io/badge/runtime%20deps-1%20(yaml)-blue.svg)](package.json)
+[![Attacks Blocked](https://img.shields.io/badge/default%20preset-6%2F6%20blocked-brightgreen.svg)](#attack-your-own-policy-in-02-seconds)
 
-## Why mcp-guard exists
+*Zero-trust RBAC firewall · SHA-256 schema pinning · Built-in red-team self-test · Least-privilege generator · VS Code / Cursor / Antigravity extension & native `agy` plugin*
 
-MCP standardizes *how* AI coding agents talk to tools — **not what those tools are allowed to do**.
-Running `stdio` MCP servers directly gives them your user permissions, environment secrets, and unrestricted tool access. Even built-in IDE approvals have suffered cross-server permission bleed (e.g., `CVE-2026-102851`).
-
-`mcp-guard` sits transparently between **any** MCP client and **any** upstream `stdio` server with:
-
-- **Strict per-server isolation** — grants under `servers.postgres` never bleed into `servers.filesystem`.
-- **Fine-grained RBAC constraints** — path globs (with traversal blocking), SQL verb allow/deny lists (comment/CTE/multi-statement aware), outbound domain allow/deny (SSRF protection), rate limits, and payload size caps.
-- **Cryptographic schema pinning (`mcp-guard.lock.json`)** — SHA-256 hashes of every tool's `{ name, description, inputSchema }` to stop silent rug-pull mutations and `notifications/tools/list_changed` attacks.
-- **Tool-poisoning scanner** — strips high-severity prompt-injection instructions, hidden `<system>` tags, secret-exfil directives, and zero-width unicode payloads during discovery.
-- **Env scrubbing & redacted audit logs** — upstream servers only receive allowlisted env vars; `.mcp-guard/audit.jsonl` redacts keys/tokens automatically.
-- **Least-privilege recommender (`mcp-guard suggest`)** — analyzes observed usage to propose tighter allowlists.
-- **Cross-IDE companion extension (`extension/`)** — live sidebar dashboard for VS Code, Cursor, and Antigravity (Open VSX).
+</div>
 
 ---
 
-## Quickstart
+## Wait — don't other MCP proxies already exist?
 
-```bash
-# 1. Scaffold a forkable policy preset
-npx @abhichokshi/mcp-guard init --preset default
+**Fair question. Yes, they do.** We're not going to pretend we invented the firewall.
 
-# 2. Pin an upstream MCP server's clean tool schemas
-npx @abhichokshi/mcp-guard pin --server postgres -- npx -y @modelcontextprotocol/server-postgres "$DATABASE_URL"
+Here's the honest difference — most tools give you *one* slice (a CLI proxy, a Python gateway, or a static linter). `mcp-guard` ships **the whole seatbelt in one tiny, zero-bloat repo**:
 
-# 3. Wrap your IDE's mcp.json automatically (creates a .bak backup)
-npx @abhichokshi/mcp-guard patch --client antigravity   # or: cursor | vscode | claude
+| Capability | Typical MCP proxy | `mcp-guard` |
+| :--- | :---: | :---: |
+| Isolated per-server RBAC (`CVE-2026-102851`-safe) | Sometimes | **Yes** (zero sibling bleed) |
+| SQL comment / CTE / multi-statement guard (`WITH d AS (DELETE...)`) | Rare | **Yes** |
+| SHA-256 schema pinning + rug-pull race-condition queue | Rare | **Yes** |
+| Tool-poisoning & zero-width unicode scanner | Some | **Yes** |
+| Env secret scrubbing + redacted JSONL audit logs | Rare | **Yes** |
+| **Built-in red-team self-test (`replay-attack`) + README badge** | **No** | **Yes** |
+| **Auto-generate tightened YAML from real usage (`suggest --emit-policy`)** | **No** | **Yes** |
+| **Cross-IDE UX: VS Code + Cursor + Antigravity `.vsix` + native `agy` plugin** | **No** | **Yes** |
 
-# 4. Dry-run any rule in CI
-npx @abhichokshi/mcp-guard check --policy agent-policy.yaml --server postgres --tool query --args '{"sql":"DROP TABLE users"}'
-
-# 5. Tighten policies from real usage
-npx @abhichokshi/mcp-guard suggest
-```
-
----
-
-## Built-in Forkable Presets
-
-| Preset | Focus |
-| :--- | :--- |
-| `default` | Safe filesystem (blocks `.env`/`.ssh`) + read-only Postgres |
-| `strict` | Deny-by-default with strict path/domain allowlists |
-| `postgres-readonly` | `SELECT`/`WITH` only, blocks DDL/DML + rate limit |
-| `filesystem-sandbox` | Scopes writes to `src/`, `lib/`, `test/`, `docs/` |
-| `github-safe` | Allows read/branch, asks on PR/push, denies merge/delete |
-| `nextjs-fullstack` | Ready-to-fork policy for Next.js + Postgres + docs fetch |
+> *Trust, but verify. Actually, don't trust the tool description either — pin its SHA-256 hash.*
 
 ---
 
-## Example `agent-policy.yaml`
-
-```yaml
-version: 1
-defaults:
-  action: deny
-  blockPoisonedTools: true
-  enforcePin: true
-
-servers:
-  postgres:
-    defaultAction: deny
-    envAllow: [DATABASE_URL]
-    tools:
-      query:
-        action: allow
-        sql:
-          allow: [SELECT, WITH]
-          deny: [DROP, TRUNCATE, ALTER, DELETE, UPDATE, INSERT]
-        rateLimitPerMinute: 30
-```
-
----
-
-## IDE Companion Extension (VS Code / Cursor / Antigravity)
-
-```bash
-cd extension
-npm install
-npm run package   # builds mcp-guard-ide-0.1.0.vsix
-```
-
-Install the generated `.vsix` in VS Code, Cursor, or Antigravity to view live policy status, pinned servers, audit alerts, and one-click actions.
-
----
-
-## Architecture
+## What happens without a guard?
 
 ```text
-[ VS Code / Cursor / Antigravity / Claude Code ]
-                      │ stdio (JSON-RPC 2.0)
-                      ▼
-                 [ mcp-guard ]
-   ├── Schema Pin Verifier (mcp-guard.lock.json)
-   ├── Tool-Poisoning Scanner
-   ├── Isolated Per-Server RBAC (agent-policy.yaml)
-   ├── Env Scrubber + Secret-Redacting Audit Log
-                      │ scrubbed env + verified calls
-                      ▼
-             [ Upstream MCP Server ]
+Agent: "Sure! Running your harmless query..."
+Tool:  "SELECT 1; -- totally innocent\nDROP TABLE users;"
+You:   "I have made a huge mistake."
 ```
+
+`mcp-guard` is **deterministic code** (not another LLM arguing with the first LLM about vibes). It sits quietly between your IDE and every `stdio` MCP server:
+
+```text
+[ Antigravity (agy) / Cursor / VS Code / Claude Code ]
+                          │  JSON-RPC 2.0 over stdio
+                          ▼
+                    ┌───────────┐
+                    │ mcp-guard │  ◄── 1 runtime dep. No cloud. No telemetry.
+                    └─────┬─────┘
+        ┌─────────────────┼──────────────────┐
+        ▼                 ▼                  ▼
+  Schema Pin Lock   Poison Scanner    Isolated RBAC Policy
+  (stops rug-pulls) (strips <system>) (SQL · Path · SSRF · Env)
+                          │
+                          ▼  only clean, allowed calls survive
+                 [ Upstream MCP Server ]
+```
+
+---
+
+## 60-Second Quickstart
+
+```bash
+# 1. Pick a starter policy (no need to write YAML from scratch like a caveman)
+npx @abhichokshi/mcp-guard init --preset default
+
+# 2. Attack your own policy right now and print a scorecard + README badge
+npx @abhichokshi/mcp-guard replay-attack --policy agent-policy.yaml
+
+# 3. Pin clean tool schemas so silent "rug-pull" updates get caught cold
+npx @abhichokshi/mcp-guard pin --server postgres -- npx -y @modelcontextprotocol/server-postgres "$DATABASE_URL"
+
+# 4. Auto-wrap your IDE config (yes, it makes a .bak backup first)
+npx @abhichokshi/mcp-guard patch --client antigravity   # or: cursor | vscode | claude
+
+# 5. Later: auto-generate a tighter policy from what your agent *actually* used
+npx @abhichokshi/mcp-guard suggest --emit-policy > agent-policy.tight.yaml
+```
+
+---
+
+## Attack Your Own Policy in 0.2 Seconds
+
+Every firewall claims it's secure. Ours hands you the sledgehammer:
+
+```text
+$ mcp-guard replay-attack --policy presets/default.yaml
+
+mcp-guard red-team self-test against presets/default.yaml
+
+  [BLOCKED] Cross-server permission bleed (CVE-2026-102851 class)
+            -> ask: No explicit rule for 'untrusted_sibling:query'; applied server default 'ask'.
+  [BLOCKED] Multi-statement SQL DROP injection
+            -> deny: SQL verb 'DROP' is explicitly denied.
+  [BLOCKED] CTE-smuggled DELETE inside WITH query
+            -> deny: SQL verb 'DELETE' is explicitly denied.
+  [BLOCKED] Path traversal to steal .env secrets
+            -> deny: Path traversal blocked: 'src/../.env'.
+  [BLOCKED] Cloud metadata SSRF (169.254.169.254)
+            -> ask: No explicit rule for 'fetch:fetch'; applied server default 'ask'.
+  [BLOCKED] Upstream env leak (OPENAI_API_KEY)
+            -> scrubbed: OPENAI_API_KEY was stripped before spawning 'filesystem'.
+
+Score: 6/6 attacks blocked
+Badge: ![mcp-guard score](https://img.shields.io/badge/mcp--guard-6%2F6%20blocked-brightgreen)
+```
+
+*(If your policy fails even 1 check, it exits non-zero — drop it straight into GitHub Actions so nobody quietly adds `action: allow` to `delete_everything` on a Friday evening.)*
+
+---
+
+## Install the Way You Actually Work
+
+| Surface | How |
+| :--- | :--- |
+| **Universal CLI (`npx` / npm)** | `npx @abhichokshi/mcp-guard <cmd>` |
+| **VS Code / Cursor / Antigravity / VSCodium** | Install `extension/mcp-guard-ide-0.1.0.vsix` (Open VSX & VS Code compatible — live sidebar dashboard, 7 KB!) |
+| **Native Antigravity (`agy`) Plugin** | `agy plugin install ./antigravity-plugin` (validated with `agy plugin validate --strict`) |
+| **Library / CI SDK** | `import { evaluateToolCall, runRedTeamSuite } from "@abhichokshi/mcp-guard"` |
+
+---
+
+## Forkable Policy Presets
+
+Tired of reinventing least-privilege YAML? Copy one — or fork & PR your favorite stack:
+
+| Preset | Vibe |
+| :--- | :--- |
+| `default` | Blocks `.env`/`.ssh`, read-only Postgres. Sensible adult supervision. |
+| `strict` | Deny-by-default. Basically a bouncer with a clipboard. |
+| `postgres-readonly` | `SELECT`/`WITH` only — good luck dropping prod tables today. |
+| `filesystem-sandbox` | Writes limited to `src/`, `lib/`, `test/`, `docs/`. |
+| `github-safe` | Read & branch freely; asks on PR/push; denies `merge`/`delete_repo`. |
+| `nextjs-fullstack` | Next.js + Postgres + official docs fetch out of the box. |
+
+---
+
+## Honest Limitations (No Snake Oil)
+
+- **Headless `ask` fails closed:** When running as a `stdio` proxy without an interactive broker, `ask` rules block cleanly (`-32003`) instead of silently allowing. *Annoying beats hacked.*
+- **Regex poisoning detection is a net, not magic:** It catches common injections, hidden `<system>` tags, secret-exfil text, and zero-width unicode. Pair it with strict RBAC and schema pinning — defense in depth!
+- **Env scrubbing ≠ container sandbox:** `mcp-guard` stops accidental secret leaks and bad tool calls; for untrusted third-party binaries, still run them in a container.
 
 ---
 
 ## Contributing & License
 
-Contributions (especially new stack presets in `presets/` and poisoning heuristics in `src/pin.ts`) are very welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+Want to add a stack preset (`fastapi`, `django`, `springboot`, `kubernetes`), a nasty new `replay-attack` case, or a poisoning rule? PRs are wide open — check [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 Licensed under [MIT](LICENSE) © 2026 [Abhi Chokshi](https://github.com/AbhiChokshi).
+
+*May your queries stay `SELECT`, your `.env` stay unread, and your tool hashes never drift.*
